@@ -17,10 +17,6 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.franium.miga"
     },
-    "web": {
-      "output": "server",
-      "favicon": "./assets/images/favicon.png"
-    },
     "plugins": [
       "expo-router",
       [
