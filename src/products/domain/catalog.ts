@@ -1,0 +1,110 @@
+import type { CategoryId, ProductTemplate } from './product';
+
+/**
+ * Approximate days a product lasts in the fridge once opened.
+ * Values are conservative suggestions; the product label always wins.
+ */
+const CATALOG_BY_CATEGORY: Record<CategoryId, readonly [name: string, shelfLifeDays: number][]> = {
+  sauces: [
+    ['Mayonesa', 30],
+    ['Ketchup', 30],
+    ['Mostaza', 30],
+    ['Salsa de mostaza y miel', 30],
+    ['Salsa barbacoa', 30],
+    ['Salsa César', 14],
+    ['Alioli', 30],
+    ['Salsa brava', 30],
+    ['Salsa de soja', 90],
+    ['Sriracha', 60],
+    ['Tomate frito', 5],
+    ['Pesto', 5],
+    ['Guacamole', 3],
+    ['Salsa de yogur', 7],
+  ],
+  jars: [
+    ['Atún en lata', 3],
+    ['Aceitunas', 14],
+    ['Pepinillos', 30],
+    ['Alcaparras', 30],
+    ['Pimientos del piquillo', 5],
+    ['Garbanzos cocidos', 3],
+    ['Lentejas cocidas', 3],
+    ['Maíz dulce', 3],
+    ['Tomate triturado', 5],
+    ['Champiñones laminados', 3],
+    ['Espárragos', 3],
+    ['Mermelada', 30],
+    ['Leche condensada', 7],
+  ],
+  coldCuts: [
+    ['Jamón cocido', 3],
+    ['Pechuga de pavo', 3],
+    ['Jamón serrano loncheado', 5],
+    ['Chorizo loncheado', 7],
+    ['Salchichón loncheado', 7],
+    ['Lomo embuchado', 7],
+    ['Fuet', 14],
+    ['Mortadela', 3],
+    ['Salchichas', 3],
+    ['Bacon', 5],
+    ['Sobrasada', 14],
+  ],
+  meat: [
+    ['Pechuga de pollo', 2],
+    ['Carne picada', 1],
+    ['Filetes de ternera', 2],
+    ['Lomo de cerdo', 2],
+    ['Hamburguesas', 1],
+    ['Costillas', 2],
+  ],
+  fish: [
+    ['Salmón', 2],
+    ['Merluza', 2],
+    ['Gambas', 2],
+    ['Salmón ahumado', 3],
+    ['Surimi', 3],
+    ['Boquerones en vinagre', 5],
+    ['Anchoas en aceite', 5],
+  ],
+  dairy: [
+    ['Leche', 4],
+    ['Nata para cocinar', 3],
+    ['Nata para montar', 3],
+    ['Mantequilla', 30],
+    ['Kéfir', 5],
+    ['Bebida de avena', 5],
+    ['Leche de coco', 3],
+  ],
+  cheese: [
+    ['Queso rallado', 5],
+    ['Queso en lonchas', 5],
+    ['Mozzarella fresca', 2],
+    ['Queso fresco', 3],
+    ['Queso crema', 7],
+    ['Queso curado', 14],
+    ['Parmesano', 21],
+    ['Rulo de cabra', 7],
+    ['Mascarpone', 3],
+    ['Requesón', 3],
+  ],
+  drinks: [
+    ['Zumo de naranja', 4],
+    ['Zumo de piña', 4],
+    ['Gazpacho', 3],
+    ['Caldo', 3],
+    ['Vino', 4],
+    ['Horchata', 2],
+  ],
+  other: [
+    ['Hummus', 4],
+    ['Tofu', 3],
+    ['Masa de pizza', 2],
+    ['Masa de hojaldre', 2],
+    ['Tortilla de patatas', 2],
+  ],
+};
+
+export const CATALOG: readonly ProductTemplate[] = Object.entries(CATALOG_BY_CATEGORY).flatMap(
+  ([category, entries]) =>
+    entries.map(([name, shelfLifeDays]) => ({ name, category: category as CategoryId, shelfLifeDays })),
+);
