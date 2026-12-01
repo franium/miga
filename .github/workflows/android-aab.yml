@@ -6,7 +6,8 @@ on:
     tags: ['v*']
 
 permissions:
-  contents: read
+  # Needed to publish the bundle to GitHub Releases instead of storing an artifact.
+  contents: write
 
 concurrency:
   group: android-aab-${{ github.ref }}
@@ -90,9 +91,31 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/upload.jks"
 
-      - uses: actions/upload-artifact@v7
-        with:
-          name: miga-aab-${{ github.run_number }}
-          path: android/app/build/outputs/bundle/release/app-release.aab
-          if-no-files-found: error
-          retention-days: 30
+      - name: Publish bundle to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          bundle="$RUNNER_TEMP/miga-${ANDROID_VERSION_CODE}.aab"
+          cp android/app/build/outputs/bundle/release/app-release.aab "$bundle"
+
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            # Version tag (v1.0.0): a regular release named after the tag.
+            release_url="$(gh release create "$GITHUB_REF_NAME" "$bundle" \
+              --repo "$GITHUB_REPOSITORY" \
+              --verify-tag \
+              --title "Miga $GITHUB_REF_NAME" \
+              --notes "Android App Bundle (versionCode $ANDROID_VERSION_CODE) from commit $GITHUB_SHA.")"
+          else
+            # Manual run: a pre-release that never becomes "latest".
+            release_tag="android-build-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+            release_url="$(gh release create "$release_tag" "$bundle" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "Miga Android build #${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}" \
+              --notes "Android App Bundle (versionCode $ANDROID_VERSION_CODE) from commit $GITHUB_SHA. Workflow: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID." \
+              --prerelease \
+              --latest=false)"
+          fi
+
+          printf '### Android App Bundle\n\n[Download .aab](%s)\n' "$release_url" >> "$GITHUB_STEP_SUMMARY"

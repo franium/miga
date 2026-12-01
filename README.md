@@ -13,7 +13,7 @@ npm run typecheck
 
 ## Release bundle (.aab)
 
-`.github/workflows/android-aab.yml` builds a signed Android App Bundle on GitHub Actions. It runs manually (**Actions → Android release bundle → Run workflow**) or when you push a tag such as `v1.0.0`. The `.aab` is attached to the run as an artifact. `versionCode` is the workflow run number, so every build can be uploaded to Google Play.
+`.github/workflows/android-aab.yml` builds a signed Android App Bundle on GitHub Actions. It runs manually (**Actions → Android release bundle → Run workflow**) or when you push a tag such as `v1.0.0`. The `.aab` is published to **GitHub Releases** (no artifact storage): a regular release for `v*` tags, a pre-release for manual runs. `versionCode` is the workflow run number, so every build can be uploaded to Google Play.
 
 ### One-time setup
 
